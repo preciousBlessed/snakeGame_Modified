@@ -3,7 +3,15 @@ from lives import LiveBoard
 
 
 class Scoreboard(Turtle):
+    """
+    Scoreboard class for displaying and managing the player's score and high score.
+    Inherits from Turtle to allow drawing text on the screen.
+    """
     def __init__(self):
+        """
+        Initialize the scoreboard with score and high score set to zero.
+        Configures the turtle for text display at the top of the screen.
+        """
         super().__init__()
         self.score = 0
         self.high_score = 0
@@ -14,37 +22,56 @@ class Scoreboard(Turtle):
         self.update_scoreboard()
 
     def update_scoreboard(self):
+        """
+        Clear the previous text and update the scoreboard display
+        with the current score and high score.
+        """
         self.clear()
-        self.write(f"Score : {self.score}    High Score : {self.high_score}", align="center", font=("Arial", 15, "normal")) # I added high score display as well
+        self.write(f"Score : {self.score}    High Score : {self.high_score}", 
+                   align="center", font=("Arial", 15, "normal"))  # I added high score display as well
 
     def increase_score(self, points=1):
-        """Increase score by given points"""
+        """
+        Increase the score by a given number of points.
+        Also updates the high score if the new score exceeds it.
+        
+        Args:
+            points (int): Number of points to add (default is 1).
+        """
         self.score += points
-        # Added high score update logic
         if self.score > self.high_score:
             self.high_score = self.score
         self.update_scoreboard()
 
     def decrease_score(self, points=1):
-        """Decrease score (for poison food)"""
-        self.score -= points
-        # self.high_score -= points # Whether we choose to decrease high score or not, it's up to us. But I think we can prefer not to reduce it
+        """
+        Decrease the score by a given number of points (used for poison food).
+        Prevents the score from going negative. High score is not reduced.
         
-        # To prevent negative scores 
+        Args:
+            points (int): Number of points to subtract (default is 1).
+        """
+        self.score -= points
         if self.score < 0:
             self.score = 0
-        
-        # Added high score update logic
         if self.score > self.high_score:
             self.high_score = self.score
-        
         self.update_scoreboard()
 
     def game_over(self):
+        """
+        Display the 'Game Over' message at the center of the screen,
+        with instructions to restart or quit.
+        """
         self.goto(0, 0)
-        self.write("GAME OVER - Press R to restart or Esc to Quit", align="center", font=("Arial", 15, "normal"))
+        self.write("GAME OVER - Press R to restart or Esc to Quit", 
+                   align="center", font=("Arial", 15, "normal"))
 
     def reset(self):
+        """
+        Reset the score to zero while retaining the high score.
+        Clears the screen and repositions the scoreboard at the top.
+        """
         self.score = 0
         self.high_score = self.high_score  # Retain high score
         self.clear()

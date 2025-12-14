@@ -8,13 +8,28 @@ MOVE_DISTANCE = 20
 RAINBOW_COLORS = ["red", "orange", "yellow", "green", "blue", "indigo", "violet"] # Nicely done!
 
 class Snake(MovementLogic):
+    """
+    Snake class that manages the snake's segments, movement, 
+    wrap-around behavior, color updates, and growth/shrink mechanics.
+    Inherits directional logic from MovementLogic.
+    """
     def __init__(self, key_pressed):
+        """
+        Initialize the Snake object.
+        
+        Args:
+            key_pressed (str): Key pressed input for movement logic.
+        """
         super().__init__(key_pressed)
         self.key_pressed = key_pressed
         self.segments = []
         self.create_snake()
 
     def create_snake(self):
+        """
+        Create the initial snake with predefined starting positions.
+        Each segment is a Turtle object shaped as a square.
+        """
         for position in STARTING_POSITIONS:
             seg = Turtle()
             seg.speed(0)
@@ -27,6 +42,10 @@ class Snake(MovementLogic):
         self.segments[0].direction = "stop"
 
     def move(self):
+        """
+        Move the snake forward by updating each segment's position 
+        to follow the one in front, then moving the head forward.
+        """
         for seg_num in range(len(self.segments) - 1, 0, -1):
             new_x = self.segments[seg_num - 1].xcor() 
             new_y = self.segments[seg_num - 1].ycor()
@@ -36,8 +55,8 @@ class Snake(MovementLogic):
 
     def wrap_around(self):
         """
-        Wrap around the snake head when it goes out of bounds
-        Thus enabling the snake to pass through walls and appear on the opposite side.
+        Wrap around the snake head when it goes out of bounds.
+        Enables the snake to pass through walls and appear on the opposite side.
         """
         head = self.segments[0]
         x = head.xcor()
@@ -51,60 +70,75 @@ class Snake(MovementLogic):
         elif y < -290:
             head.goto(head.xcor(), 290)
         
-        # This one below works, but it is not stable at all!
+        # Alternative approach (unstable):
         # if head.xcor() > 290 or head.xcor() < -290:
         #     head.setx(-head.xcor())
         # if head.ycor() > 290 or head.ycor() < -290:
         #     head.sety(-head.ycor())
 
     def update_colors(self):
-        """Update snake colors to rainbow effect"""
+        """
+        Update snake segment colors to create a rainbow effect.
+        Colors cycle through the RAINBOW_COLORS list.
+        """
         for i, segment in enumerate(self.segments):
             color_index = i % len(RAINBOW_COLORS)
             segment.color(RAINBOW_COLORS[color_index])
 
-    # These methods [though they work perfectly]are quite limited in terms of ease of use for playing, 
-    # hence, we adopt the Movement_Logic Class functionality that we defined.
     def up(self):
+        """Change snake head direction to up (90°), unless currently moving down."""
         if self.segments[0].heading() != 270:
             self.segments[0].setheading(90)
 
     def down(self):
+        """Change snake head direction to down (270°), unless currently moving up."""
         if self.segments[0].heading() != 90:
             self.segments[0].setheading(270)
 
     def left(self):
+        """Change snake head direction to left (180°), unless currently moving right."""
         if self.segments[0].heading() != 0:
             self.segments[0].setheading(180)
  
     def right(self):
+        """Change snake head direction to right (0°), unless currently moving left."""
         if self.segments[0].heading() != 180:
             self.segments[0].setheading(0)
 
     def up_right(self): # north_east
-        """Move diagonally up-right (45 degrees)"""
+        """Change snake head direction to diagonally up-right (45°)."""
         if self.segments[0].heading() != 225:
             self.segments[0].setheading(45)
     
     def up_left(self): # north_west
-        """Move diagonally up-left (135 degrees)"""
+        """Change snake head direction to diagonally up-left (135°)."""
         if self.segments[0].heading() != 315:
             self.segments[0].setheading(135)
     
     def down_right(self): # south_east
-        """Move diagonally down-right (315 degrees)"""
+        """Change snake head direction to diagonally down-right (315°)."""
         if self.segments[0].heading() != 135:
             self.segments[0].setheading(315)
     
     def down_left(self): # south_west
-        """Move diagonally down-left (225 degrees)"""
+        """Change snake head direction to diagonally down-left (225°)."""
         if self.segments[0].heading() != 45:
             self.segments[0].setheading(225)
 
     def extend(self):
+        """
+        Extend the snake by adding a new segment 
+        at the position of the last segment.
+        """
         self.add_segment(self.segments[-1].position())
 
     def add_segment(self, position):
+        """
+        Add a new segment to the snake at the given position.
+        
+        Args:
+            position (tuple): Coordinates (x, y) for the new segment.
+        """
         new_segment = Turtle()
         new_segment.speed(0)
         new_segment.shape("square")
@@ -115,7 +149,11 @@ class Snake(MovementLogic):
         self.update_colors()  # Update colors after adding segment
 
     def reset_snake(self):
-        """Reset snake to initial state"""
+        """
+        Reset the snake to its initial state.
+        Moves all current segments off-screen, clears them, 
+        and recreates the starting snake.
+        """
         for seg in self.segments:
             seg.goto(1000, 1000)  # Move off screen
             seg.hideturtle()
@@ -123,7 +161,10 @@ class Snake(MovementLogic):
         self.create_snake()
 
     def shrink(self):
-        """Remove the last segment (for poison food)"""
+        """
+        Shrink the snake by removing the last segment.
+        Used for poison food mechanics. Ensures at least 3 segments remain.
+        """
         if len(self.segments) > 3:  # Keep at least 3 segments
             last_seg = self.segments.pop()
             last_seg.goto(1000, 1000)
